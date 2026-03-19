@@ -20,8 +20,10 @@ Betweenness centrality has been the standard lens for animal network analysis fo
 
 Validated across five datasets spanning four species, all at the **100th percentile** against 100 null permutations, with effect sizes from **5.76σ to 29.88σ** — well beyond physics discovery thresholds.
 
-**Preprint:** [doi.org/10.5281/zenodo.19009607](https://doi.org/10.5281/zenodo.19009607)  
-**Submitted to:** *Animal Behaviour*
+**Preprint:** 
+10.5281/zenodo.19009606
+
+https://zenodo.org/records/19104469
 
 ---
 
