@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; padding: 24px; background: #fff; font-family: Arial, sans-serif; }
+  h2 { font-size: 15px; font-weight: bold; color: #1D3557; margin: 0 0 4px 0; text-align: center; }
+  .subtitle { font-size: 12px; color: #555; text-align: center; margin-bottom: 16px; }
+  .chart-wrap { position: relative; width: 860px; height: 440px; }
+  .legend { display: flex; gap: 24px; justify-content: center; margin-bottom: 12px; font-size: 12px; color: #333; flex-wrap: wrap; }
+  .leg-item { display: flex; align-items: center; gap: 6px; }
+  .leg-swatch { width: 12px; height: 12px; border-radius: 2px; flex-shrink: 0; }
+  .caption { font-size: 11px; color: #555; margin-top: 14px; text-align: center; max-width: 860px; line-height: 1.65; font-style: italic; }
+</style>
+</head>
+<body>
+
+<h2>Fragmentation Analysis — Change in Average Path Length After Node Removal</h2>
+<div class="subtitle">How much harder is it to travel through the network after removing one individual?</div>
+
+<div class="legend">
+  <div class="leg-item"><div class="leg-swatch" style="background:#1D6FA4"></div>Remove Grin (routing hub)</div>
+  <div class="leg-item"><div class="leg-swatch" style="background:#2A9D5C"></div>Remove Beescratch (quality anchor)</div>
+  <div class="leg-item"><div class="leg-swatch" style="background:#E07B2A"></div>Remove True Grin (both roles)</div>
+  <div class="leg-item"><div class="leg-swatch" style="background:#C0392B"></div>Dense network anomaly (paths shorten)</div>
+</div>
+
+<div class="chart-wrap">
+  <canvas id="chart"></canvas>
+</div>
+
+<p class="caption">
+  Figure. Change in average path length (&#916;APL) after removing each node class from every validated dataset.
+  Positive values indicate network disruption &#8212; paths get longer. Weavers 658 True Grin (DBMREBK, +0.742) is the largest
+  single-node disruption in the dataset. Killer whale True Grin (+0.008) and vampire bat Grin (&#8722;0.111) both reflect
+  dense-network dynamics: in highly connected networks, coherence matters more than path-length routing.
+  Beescratch removal produces minimal global path-length change in every dataset &#8212; confirming a structurally distinct role
+  from the routing hub.
+</p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+<script>
+Chart.register(ChartDataLabels);
+
+const GRIN  = '#1D6FA4';
+const BEE   = '#2A9D5C';
+const TG    = '#E07B2A';
+const DENSE = '#C0392B';
+
+const labels = [
+  ['Dolphins', '(remove Grin)'],
+  ['Dolphins', '(remove Beescratch)'],
+  ['Weavers 639', '(remove Grin)'],
+  ['Weavers 639', '(remove Beescratch)'],
+  ['Weavers 658', '(remove True Grin)'],
+  ['Vampire bats', '(remove Grin)'],
+  ['Vampire bats', '(remove Beescratch)'],
+  ['Killer whales', '(remove True Grin)'],
+];
+
+const values = [0.272, 0.011, 0.489, 0.021, 0.742, -0.111, 0.005, 0.00756];
+const colors = [GRIN, BEE, GRIN, BEE, TG, DENSE, BEE, TG];
+
+const nodeInfo = [
+  'SN100  btw=0.219',
+  'Ceet  RC=0.718',
+  'REMWHEG  btw=0.428',
+  'YEREEGM  RC=0.488',
+  'DBMREBK  True Grin  RC=0.495 btw=0.549',
+  'mya  btw=0.209  (dense network)',
+  'dot  RC=0.546',
+  'Node 0.00921659  True Grin  RC=0.422  connections=56/56',
+];
+
+const bandPlugin = {
+  id: 'bands',
+  beforeDraw(chart) {
+    const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+    const bands = [
+      { s: -0.5, e: 1.5, c: 'rgba(29,111,164,0.05)'  },
+      { s:  1.5, e: 3.5, c: 'rgba(42,157,92,0.05)'   },
+      { s:  3.5, e: 4.5, c: 'rgba(224,123,42,0.07)'  },
+      { s:  4.5, e: 6.5, c: 'rgba(192,57,43,0.05)'   },
+      { s:  6.5, e: 7.5, c: 'rgba(224,123,42,0.07)'  },
+    ];
+    bands.forEach(b => {
+      ctx.save();
+      ctx.fillStyle = b.c;
+      ctx.fillRect(x.getPixelForValue(b.s), top, x.getPixelForValue(b.e) - x.getPixelForValue(b.s), bottom - top);
+      ctx.restore();
+    });
+  }
+};
+
+const speciesPlugin = {
+  id: 'speciesLabels',
+  afterDraw(chart) {
+    const { ctx, chartArea: { top }, scales: { x } } = chart;
+    const specs = [
+      { label: 'Dolphins',      mid: 0.5 },
+      { label: 'Weavers 639',   mid: 2.5 },
+      { label: 'Weavers 658',   mid: 4   },
+      { label: 'Vampire bats',  mid: 5.5 },
+      { label: 'Killer whales', mid: 7   },
+    ];
+    ctx.save();
+    ctx.font = 'bold 10px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#777';
+    specs.forEach(s => ctx.fillText(s.label, x.getPixelForValue(s.mid), top - 6));
+    ctx.restore();
+  }
+};
+
+new Chart(document.getElementById('chart'), {
+  type: 'bar',
+  plugins: [bandPlugin, speciesPlugin],
+  data: {
+    labels,
+    datasets: [{
+      data: values,
+      backgroundColor: colors,
+      borderColor: colors,
+      borderWidth: 1.2,
+      borderRadius: 3,
+      barPercentage: 0.62,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    layout: { padding: { top: 24, bottom: 0, left: 8, right: 8 } },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          title: ctx => ctx[0].label.join(' '),
+          label: ctx => [
+            '\u0394APL: ' + (ctx.raw > 0 ? '+' : '') + ctx.raw.toFixed(4),
+            nodeInfo[ctx.dataIndex]
+          ]
+        }
+      },
+      datalabels: {
+        anchor: ctx => ctx.dataset.data[ctx.dataIndex] >= 0 ? 'end' : 'start',
+        align:  ctx => ctx.dataset.data[ctx.dataIndex] >= 0 ? 'end' : 'start',
+        formatter: v => (v > 0 ? '+' : '') + v.toFixed(3),
+        font: { size: 10.5, weight: 'bold' },
+        color: ctx => colors[ctx.dataIndex],
+        offset: 2
+      }
+    },
+    scales: {
+      x: {
+        grid: { display: false },
+        ticks: { font: { size: 9.5 }, color: '#444', maxRotation: 0, autoSkip: false },
+        border: { color: '#bbb' }
+      },
+      y: {
+        title: { display: true, text: 'Change in average path length (\u0394APL)', font: { size: 11.5 }, color: '#444' },
+        grid: { color: '#eee' },
+        border: { color: '#bbb' },
+        ticks: { font: { size: 11 }, color: '#555' },
+        min: -0.22,
+        max: 0.85,
+      }
+    },
+    animation: { duration: 900, easing: 'easeOutQuart' }
+  }
+});
+</script>
+</body>
+</html>
