@@ -1,27 +1,32 @@
-# Resonance Centrality (RC)
+# Resonance Centrality 🐬🐦🦇🐋✨
 
+**A composite metric revealing two structurally distinct classes of important individuals in animal social networks**
 
-A composite network score that tries to separate two kinds of important individual: routing hubs (high betweenness) and local-cohesion anchors (nodes whose removal most lowers the local efficiency of the rest of the network).
-
-
-**Status:** exploratory method. Not under peer review. Journals have declined an earlier version.
-
-
-**Current definition:** RC = 0.6 × degree + 0.5 × (triangles that touch a neighbor of degree ≥ 4). The weights come from a grid search against a planted-anchor test. They are empirical, not derived. Betweenness is not part of RC; the hub is defined by betweenness separately.
-
-
-**What the tests show so far (synthetic 21-network panel, Dec 19):** RC lies between degree and triangle count. It beats degree on local-efficiency loss and loses to triangle count; it beats triangle count on global loss and loses to degree. It is not best at either. No held-out test and no confidence intervals yet.
-
-
-**What is not shown:** the stability and σ results in earlier versions of this page used the previous formula (0.4 × degree + 0.4 × clustering + 0.2 × betweenness) and have not been re-run. Simulated removal does not show that a node is irreplaceable. A location-respecting null for real networks has not been run.
-
-
-**Preprint:** 10.5281/zenodo.19009606 · Scripts: `rc_any_network.py` (any network, with `--benchmark`), `rc_griffon_pipeline.py`.
-```
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19009606.svg)](https://doi.org/10.5281/zenodo.19009606)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.8+-brightgreen?style=flat-square)](https://python.org)
+[![NetworkX](https://img.shields.io/badge/NetworkX-3.6+-orange?style=flat-square)](https://networkx.org)
+[![Status](https://img.shields.io/badge/status-exploratory%20%C2%B7%20not%20under%20review-orange?style=flat-square)](https://doi.org/10.5281/zenodo.19009606)
 
 ---
 
-## The Species (early formula)
+Betweenness centrality has been the standard lens for animal network analysis for two decades — but it only sees **half the picture**. It finds the routing hub. It misses the quality anchor.
+
+**Resonance Centrality** is an attempt to score both.
+
+- **Grins** → routing hubs that keep everyone connected (high betweenness)
+- **Beescratches** → quality anchors that build the richest local neighborhoods (invisible to betweenness)
+- **True Grins** → rare super-nodes dominating both roles simultaneously
+
+Under the **earlier formula** (below), five datasets spanning four species scored at the **100th percentile** against 100 null permutations, with effect sizes from **5.76σ to 29.88σ**. These numbers have **not been re-run under the current formula**, and a permutation null is a simple one. A location-respecting null is still to do. See *What the December 2026 tests show*.
+
+> **Status (Dec 2026):** exploratory method, not under peer review. Journals have declined an earlier version. Edits to this page remove claims I could not support and keep the results as they were first run, labeled as such.
+
+**Preprint:** [10.5281/zenodo.19009606](https://doi.org/10.5281/zenodo.19009606)
+
+---
+
+## The Species
 
 <table>
 <tr>
@@ -58,7 +63,26 @@ Southern Residents<br>
 
 ---
 
+<sub>σ values under the species names are from the earlier formula and have not been re-run.</sub>
+
+---
+
 ## The Formula
+
+**Current (locked Oct 22, 2026):**
+
+```
+RC = (0.6 × degree) + (0.5 × high-degree triangles)
+```
+
+| Component | What it measures | Weight |
+|-----------|-----------------|--------|
+| **Degree** | Raw number of ties: how socially connected? | 0.6 |
+| **High-degree triangles** | Triangles that touch a neighbor of degree ≥ 4: how interwoven is the local circle? | 0.5 |
+
+The weights come from a grid search against a planted-anchor test. They are empirical, not derived. **Betweenness is no longer part of RC**; the routing hub is defined by betweenness on its own, so the two roles stay independent definitions.
+
+**Earlier formula (v1 to v9). This is the one behind every σ value on this page:**
 
 ```
 RC = (Rhythm × 0.4) + (Coherence × 0.4) + (Bridging × 0.2)
@@ -66,15 +90,17 @@ RC = (Rhythm × 0.4) + (Coherence × 0.4) + (Bridging × 0.2)
 
 | Component | What it measures | Weight |
 |-----------|-----------------|--------|
-| **Rhythm** | Normalized degree centrality — how socially connected? | 0.4 |
-| **Coherence** | Neighborhood density — how rich and interwoven is their circle? | 0.4 |
-| **Bridging** | Normalized betweenness — how much does the network route through them? | 0.2 |
+| **Rhythm** | Normalized degree centrality: how socially connected? | 0.4 |
+| **Coherence** | Neighborhood density: how rich and interwoven is their circle? | 0.4 |
+| **Bridging** | Normalized betweenness: how much does the network route through them? | 0.2 |
 
-> **Critical implementation note:** Betweenness must be computed with `weight='weight'`. Using NetworkX's default (unweighted) produces structurally incorrect results on weighted networks.
+Why it changed: in a planted-anchor test the earlier formula recovered the anchor 0.41 of the time, then 0.00 once peripheral triangles appeared, because a low-degree node with clustering 1.0 gets a large boost from the clustering term.
+
+> **Implementation note:** betweenness (the hub measure) must be computed with `weight='weight'`. NetworkX's default (unweighted) gives structurally incorrect results on weighted networks.
 
 ---
 
-## Validation
+## Validation (earlier formula)
 
 | Dataset | Species | Nodes | Edges | Effect size | Percentile | Top class |
 |---------|---------|-------|-------|-------------|------------|-----------|
@@ -84,13 +110,26 @@ RC = (Rhythm × 0.4) + (Coherence × 0.4) + (Bridging × 0.2)
 | Network_505 | Vampire bat | 21 | 124 | **5.76σ** | 100th | Grin + Beescratch |
 | Network_1071 *(new)* | S. Resident killer whale | 57 | 1264 | **26.90σ** | 100th | True Grin 🆕 |
 
-Effect sizes above 5σ exceed the threshold for discovery claims in particle physics. Grins and Beescratches are non-overlapping individuals in every validated dataset. Removal experiments confirm functionally distinct structural roles.
+σ here is the distance of the observed network score from 100 label-permutation null runs. It is not a particle-physics significance and should not be compared with a 5σ discovery threshold. In these datasets the Grin and the Beescratch are usually different individuals; a True Grin is the exception. Removal in these analyses is simulated: it shows structural dependence in the observed network, not that an individual is irreplaceable.
+
+### What the December 2026 tests show
+
+A benchmark of the current formula (`python rc_any_network.py --benchmark`, 100 seeds, 21 synthetic and textbook networks, Dec 19) compared RC with its two ingredients on two removal outcomes: *local erosion* (drop in local efficiency of the remaining nodes, the anchor outcome) and *global loss* (drop in global efficiency, the hub outcome).
+
+![RC against degree and triangle count](rc_benchmark_paired_differences.png)
+
+| Outcome | RC vs degree | RC vs triangle count |
+|---------|--------------|----------------------|
+| Local-efficiency erosion | **+0.18**, RC wins 21/21 | **−0.12**, RC wins 0/21 |
+| Global efficiency loss | **−0.24**, RC wins 0/21 | **+0.24**, RC wins 21/21 |
+
+RC sits between its two ingredients and is not best at either outcome. In the planted-anchor test no measure put the planted anchor on top; RC's top node was the high-degree decoy 99% of the time. **Caveats:** synthetic and textbook networks only; the planted network is the script author's reading of the definition; no held-out test; no confidence intervals. On the ten sociable-weaver layers RC tracked triangle count and did not beat degree on local erosion. Not yet done: a node-level null on a real network that respects spatial position.
 
 ---
 
 ## 🆕 Southern Resident Killer Whales
 
-> *New finding — not yet in the submitted preprint. In active correspondence with researchers. Pending revision.*
+> *Earlier-formula result, not re-run under the current formula. Not in a peer-reviewed paper.*
 >
 > *Data: Weiss et al. 2020, ASNR Network_1071.*
 
@@ -98,9 +137,9 @@ The Southern Resident killer whale network (57 individuals, 1,264 weighted assoc
 
 More significantly: the network contains a **True Grin** — a single individual simultaneously holding the highest betweenness centrality (0.0409) and the highest resonance score (0.4222) across all 57 nodes. This individual is connected to every other animal in the network.
 
-The Southern Residents are at historic lows. K pod has 14 individuals. The True Grin in this network is the structural node holding all three pods together. That individual's identity maps to a named whale in the Weiss et al. dataset.
+The Southern Residents are at historic lows. In this network one individual is tied to every other animal. At a density of 0.79 almost everyone is tied to almost everyone, so a node that tops both measures is what the structure would be expected to produce; whether it plays the role of holding the pods together is not tested here.
 
-This finding extends the density/True Grin pattern observed across all validated datasets: as network density increases, True Grins emerge. At density 0.7920, the Southern Resident network is the densest validated to date.
+This fits the density pattern seen in the validated datasets: True Grins appeared in the denser networks. That is five networks and has not been tested as a rule. At density 0.7920 this is the densest network so far.
 
 | Metric | Value |
 |--------|-------|
@@ -122,9 +161,11 @@ This finding extends the density/True Grin pattern observed across all validated
 
 **Beescratch** — The quality anchor. High resonance score, low betweenness. Invisible to standard analysis. These individuals maintain the richest, most densely interconnected local neighborhoods in the network. They are not bridges — they are hubs of local cohesion.
 
-**True Grin** — The rarest class. An individual that simultaneously maximizes both routing and local coherence. First confirmed: DBMREBK in sociable weaver Network_658 (removal: +0.742 average path length, the largest single-node disruption across all datasets). Now confirmed in the Southern Resident killer whale network.
+**True Grin** — The rarest class. An individual that simultaneously maximizes both routing and local coherence. First confirmed: DBMREBK in sociable weaver Network_658 (simulated removal: +0.742 average path length, the largest single-node disruption across these datasets). Now confirmed in the Southern Resident killer whale network.
 
-**The key finding:** Grins and Beescratches are never the same individual. They represent two genuinely distinct structural roles, not a continuum.
+**What the analyses support:** Grins and Beescratches are different individuals in most of the networks tested, and a True Grin is the rare case where one individual holds both. Whether they are two roles or one continuum is still open: under the current formula RC tracks triangle count closely.
+
+Field-standard terms: Grin = routing hub, Beescratch = quality anchor.
 
 ---
 
@@ -136,41 +177,21 @@ cd Resonance-Centrality
 pip install networkx numpy scipy pandas matplotlib
 ```
 
-**Command line:**
+**Any network (GraphML, edge list, or adjacency CSV):**
 
 ```bash
-python resonance_centrality.py \
-  --input your_network.graphml \
-  --output results.csv \
-  --permutations 100 \
-  --weight weight
+python rc_any_network.py --input your_network.graphml --out-dir out
 ```
 
-**Python:**
+This prints the top and bottom node for degree, strength, eigenvector, betweenness, closeness, clustering and RC, then runs the removal test and scores each measure against it.
 
-```python
-import networkx as nx
-from resonance_centrality import compute_resonance
+**Benchmark:**
 
-G = nx.read_graphml("your_network.graphml")
-results = compute_resonance(G, weight='weight')
-
-# Top nodes by resonance score
-print(results.sort_values('resonance', ascending=False).head(10))
-
-# Find Grins and Beescratches
-grins       = results[results['node_class'] == 'Grin']
-beescratches = results[results['node_class'] == 'Beescratch']
+```bash
+python rc_any_network.py --benchmark --seeds 100
 ```
 
-**Null-model validation:**
-
-```python
-from null_case_validation import run_permutation_test
-
-sigma, percentile = run_permutation_test(G, n_permutations=100, weight='weight')
-print(f"Effect size: {sigma:.2f}σ | Percentile: {percentile}th")
-```
+Read the honesty notes at the top of `rc_any_network.py` before quoting any number. In particular, "triangles lost on removal" equals a node's triangle count by identity, so it is not an independent outcome.
 
 ---
 
@@ -185,17 +206,20 @@ All validation datasets from the [Animal Social Network Repository (ASNR)](https
 
 ---
 
-## Reproduce the Results
+## Files in this repository
 
-All scripts are in this repository under their exact cited filenames.
+| File | What it is |
+|------|-----------|
+| `rc_any_network.py` | One script for any network; centralities, RC, removal test, `--benchmark` |
+| `rc_griffon_pipeline.py` | Multi-layer, multi-season pipeline (residual RC under a location-sequence null; leave-one-out ranking). Work in progress, older copy |
+| `Dolphin_Resonance.py` | Doubtful Sound dolphin analysis (earlier formula) |
+| `code_asnr_grin_finder.py` | Grin / Beescratch finder (earlier formula) |
+| `code_null_case_validation.py` | Label-permutation null (earlier formula) |
+| `universal_resonance_tool.py` | Earlier general tool |
+| `Network_505.graphml`, `Network_639.graphml.docx`, `Network_658.graphml.docx` | ASNR networks used in the earlier validation |
+| `Resonance_Centrality_Visual.pdf`, `fragmentation_chart.html` | Figures |
 
-```bash
-python dolphin_resonance.py
-python bird_resonance_flycatcher.py --network 639
-python bird_resonance_flycatcher.py --network 658
-python null_case_validation.py --input your_network.graphml
-python resonance_centrality.py --fragmentation True
-```
+Scripts named in earlier versions of this page (`resonance_centrality.py`, `bird_resonance_flycatcher.py`) are not in this repository.
 
 ---
 
@@ -207,15 +231,15 @@ python resonance_centrality.py --fragmentation True
             of Structural Importance in Animal Social Networks},
   author = {Keiser, Barbara J},
   year   = {2026},
-  doi    = {10.5281/zenodo.19009607},
-  url    = {https://doi.org/10.5281/zenodo.19009607},
-  note   = {Preprint. Under review at Animal Behaviour.}
+  doi    = {10.5281/zenodo.19009606},
+  url    = {https://doi.org/10.5281/zenodo.19009606},
+  note   = {Preprint. Not under peer review. Formula and validation have changed since the first version; see this README.}
 }
 ```
 
 DOI badge for your own docs:
 ```markdown
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19009607.svg)](https://doi.org/10.5281/zenodo.19009607)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19009606.svg)](https://doi.org/10.5281/zenodo.19009606)
 ```
 
 ---
