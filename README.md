@@ -1,33 +1,27 @@
-# Resonance Centrality 🐬🐦🦇🐋✨
+# Resonance Centrality (RC)
 
-**A composite metric revealing two structurally distinct classes of important individuals in animal social networks**
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19009607.svg)](https://doi.org/10.5281/zenodo.19009607)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
-[![Python](https://img.shields.io/badge/Python-3.8+-brightgreen?style=flat-square)](https://python.org)
-[![NetworkX](https://img.shields.io/badge/NetworkX-3.6+-orange?style=flat-square)](https://networkx.org)
-[![Status](https://img.shields.io/badge/status-peer--review-yellow?style=flat-square)](https://doi.org/10.5281/zenodo.19009607)
+A composite network score that tries to separate two kinds of important individual: routing hubs (high betweenness) and local-cohesion anchors (nodes whose removal most lowers the local efficiency of the rest of the network).
 
----
 
-Betweenness centrality has been the standard lens for animal network analysis for two decades — but it only sees **half the picture**. It finds the routing hub. It misses the quality anchor.
+**Status:** exploratory method. Not under peer review. Journals have declined an earlier version.
 
-**Resonance Centrality** finds both.
 
-- **Grins** → routing hubs that keep everyone connected (high betweenness)
-- **Beescratches** → quality anchors that build the richest local neighborhoods (invisible to betweenness)
-- **True Grins** → rare super-nodes dominating both roles simultaneously
+**Current definition:** RC = 0.6 × degree + 0.5 × (triangles that touch a neighbor of degree ≥ 4). The weights come from a grid search against a planted-anchor test. They are empirical, not derived. Betweenness is not part of RC; the hub is defined by betweenness separately.
 
-Validated across five datasets spanning four species, all at the **100th percentile** against 100 null permutations, with effect sizes from **5.76σ to 29.88σ** — well beyond physics discovery thresholds.
 
-**Preprint:** 
-10.5281/zenodo.19009606
+**What the tests show so far (synthetic 21-network panel, Dec 19):** RC lies between degree and triangle count. It beats degree on local-efficiency loss and loses to triangle count; it beats triangle count on global loss and loses to degree. It is not best at either. No held-out test and no confidence intervals yet.
 
-https://zenodo.org/records/19104469
+
+**What is not shown:** the stability and σ results in earlier versions of this page used the previous formula (0.4 × degree + 0.4 × clustering + 0.2 × betweenness) and have not been re-run. Simulated removal does not show that a node is irreplaceable. A location-respecting null for real networks has not been run.
+
+
+**Preprint:** 10.5281/zenodo.19009606 · Scripts: `rc_any_network.py` (any network, with `--benchmark`), `rc_griffon_pipeline.py`.
+```
 
 ---
 
-## The Species
+## The Species (early formula)
 
 <table>
 <tr>
