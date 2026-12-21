@@ -1,5 +1,4 @@
-RESONANCE CENTRALITY (RC)🐬🐦🦇🐋✨
-
+Resonance Centrality 🐬🐦🦇🐋✨
 A composite metric revealing two structurally distinct classes of important individuals in animal social networks
     
 
